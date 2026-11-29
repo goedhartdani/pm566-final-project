@@ -79,42 +79,42 @@
   {
     "objectID": "index.html",
     "href": "index.html",
-    "title": "Shooting and Scoring at the 2023 Women’s World Cup",
+    "title": "Where Goals Come From",
     "section": "",
     "text": "Scoring goals is central to success in soccer, but not every shot offers the same chance of scoring. A player’s distance from goal and the angle available may help explain why some shots become goals while others do not.\nThis project investigates the question:\nHow does shot location relate to the likelihood of scoring at the 2023 FIFA Women’s World Cup?\nUsing StatsBomb event data, I examined scoring patterns by shot distance and shooting angle. I also compared headers with shots taken with the feet to explore how their locations and scoring outcomes differed."
   },
   {
     "objectID": "index.html#introduction",
     "href": "index.html#introduction",
-    "title": "Shooting and Scoring at the 2023 Women’s World Cup",
+    "title": "Where Goals Come From",
     "section": "",
     "text": "Scoring goals is central to success in soccer, but not every shot offers the same chance of scoring. A player’s distance from goal and the angle available may help explain why some shots become goals while others do not.\nThis project investigates the question:\nHow does shot location relate to the likelihood of scoring at the 2023 FIFA Women’s World Cup?\nUsing StatsBomb event data, I examined scoring patterns by shot distance and shooting angle. I also compared headers with shots taken with the feet to explore how their locations and scoring outcomes differed."
   },
   {
     "objectID": "index.html#methods",
     "href": "index.html#methods",
-    "title": "Shooting and Scoring at the 2023 Women’s World Cup",
+    "title": "Where Goals Come From",
     "section": "Methods",
     "text": "Methods\nData were acquired from the StatsBomb Open Data repository. Shot events were collected from all 64 tournament matches.\nThe initial dataset contained 1,678 shots. I excluded 70 penalties and penalty shootout attempts, followed by one shot with a recorded location outside the standardized pitch boundaries. The final sample contained 1,607 shots, including 135 goals, for an overall scoring percentage of 8.4%.\nDistance was calculated from the shot location to the center of the goal using StatsBomb’s standardized 120 × 80 coordinate system. These distances describe positions on the standardized pitch rather than measured distances on each stadium’s field.\nShooting angle was calculated as the angle between the two goalposts from the shooter’s location. A larger angle represents a wider view of the goal.\nI summarized scoring percentages across distance and angle groups. An exploratory logistic regression examined distance, angle, and body part together. This model included foot shots and headers, excluding the 12 shots classified as other body parts.\nAnalysis and visualization were conducted in R using jsonlite, ggplot2, and plotly. Additional preparation details and exploratory analysis are provided on the About the Data page."
   },
   {
     "objectID": "index.html#results",
     "href": "index.html#results",
-    "title": "Shooting and Scoring at the 2023 Women’s World Cup",
+    "title": "Where Goals Come From",
     "section": "Results",
     "text": "Results\n\nExplore the shot locations\nEach point represents a shot. Hover over a point to see the player, team, outcome, distance, and shooting angle. Click a legend category to hide or show it, or double-click to isolate it.\n\n\n\n\n\n\n\n\nFigure 1: Interactive shot locations. Teams attack toward the goal on the right.\n\n\n\n\n\n\nCloser shots scored more often\nScoring percentage decreased across the distance groups, from 41.18% within 6 StatsBomb units to 2.81% beyond 24 units. The closest group contained 68 shots, compared with between 332 and 413 shots in each of the remaining groups.\n\n\n\n\n\n\n\n\nFigure 2: Observed scoring percentages by distance to the goal center. Labels show scoring percentage and number of attempts.\n\n\n\n\n\n\n\nWider shooting angles had higher scoring percentages\nScoring percentage increased from 3.52% for angles up to 15° to 20.70% for angles greater than 45°.\nDistance and angle are related, so these grouped comparisons do not establish their independent associations with scoring.\n\n\n\n\n\n\n\n\nFigure 3: Observed scoring percentages by the angle between the goalposts as seen by the shooter.\n\n\n\n\n\n\n\nHeaders and foot shots came from different locations\nHeaders had a higher overall scoring percentage than foot shots: 9.79% versus 7.71%.\nHowever, headers were typically taken closer to goal. Their median distance was 9.48 StatsBomb units, compared with 19.69 for foot shots. Headers also had a wider median shooting angle: 41.37° versus 18.94°.\n\n\n\n\nTable 1: Shots and scoring percentages by body part.\n\n\n\n\n\n\nBody part\nShots\nGoals\nScoring percentage (%)\n\n\n\n\nFoot\n1258\n97\n7.71\n\n\nHeader\n337\n33\n9.79\n\n\nOther\n12\n5\n41.67\n\n\n\n\n\n\n\n\nThe other-body-part category contained only 12 shots. Its high scoring percentage should be interpreted cautiously because it is based on very few attempts.\n\n\nExplore goals by body part\nThis map shows goal locations colored by body part. Hover over a goal for details, or click the legend to show or hide a category.\nBecause this map includes only goals, it shows where goals were scored rather than the likelihood of scoring from each location.\n\n\n\n\n\n\n\n\nFigure 4: Goal locations by body part. Penalties, shootouts, and one out-of-bounds goal are excluded.\n\n\n\n\n\n\nAccounting for distance, angle, and body part together\nThe logistic regression included 1,595 shots and 130 goals.\nOdds ratios below 1 indicate lower estimated odds of scoring; values above 1 indicate higher estimated odds. Each estimate accounts for the other variables included in the model.\n\n\n\n\nTable 2: Adjusted odds ratios with approximate 95% confidence intervals.\n\n\n\n\n\n\n\n\n\n\n\n\nVariable\nOdds ratio\n95% CI: lower\n95% CI: upper\n\n\n\n\nDistance: per additional StatsBomb unit\n0.937\n0.895\n0.981\n\n\nShooting angle: per additional degree\n1.030\n1.014\n1.046\n\n\nHeader compared with foot shot\n0.394\n0.243\n0.639\n\n\n\n\n\n\n\n\nHolding the other included variables constant:\n\nEach additional distance unit was associated with 6.3% lower odds of scoring.\nEach additional degree of shooting angle was associated with 3.0% higher odds of scoring.\nHeaders had 60.6% lower odds of scoring than foot shots at the same modeled distance and angle.\n\nThese are changes in odds, rather than percentage-point changes in scoring probability.\nThe unadjusted comparison favored headers, while the adjusted model estimated lower odds for headers. This illustrates why overall scoring percentages should be interpreted alongside differences in shot location.\n\n\nSensitivity to the excluded location\nIncluding the out-of-bounds shot using its recorded coordinates changed the distance odds ratio from 0.937 to 0.945, the angle odds ratio from 1.030 to 1.031, and the header odds ratio from 0.394 to 0.401.\nThe associations retained the same direction and similar magnitudes."
   },
   {
     "objectID": "index.html#conclusion",
     "href": "index.html#conclusion",
-    "title": "Shooting and Scoring at the 2023 Women’s World Cup",
+    "title": "Where Goals Come From",
     "section": "Conclusion",
     "text": "Conclusion\nIn this tournament, shots taken closer to goal and with a wider view of the goal had higher observed scoring percentages. Both location measures remained associated with scoring when included together in an exploratory logistic regression.\nHeaders scored more frequently overall than foot shots, but they were typically attempted from closer distances and wider angles. After accounting for these location measures, headers had lower estimated odds of scoring than foot shots.\nThese findings describe associations, not causal effects. The model assumes linear relationships between the location measures and the log-odds of scoring. It also treats shots as independent, despite repeated attempts by the same players and teams, so its confidence intervals should be interpreted cautiously.\nDefensive pressure, goalkeeper positioning, and other contextual factors were not included. Results from one tournament may not generalize to other competitions.\nOverall, the findings highlight the importance of considering where shots are taken when comparing scoring outcomes."
   },
   {
     "objectID": "index.html#data-credit",
     "href": "index.html#data-credit",
-    "title": "Shooting and Scoring at the 2023 Women’s World Cup",
+    "title": "Where Goals Come From",
     "section": "Data credit",
     "text": "Data credit\nData provided by StatsBomb."
   }

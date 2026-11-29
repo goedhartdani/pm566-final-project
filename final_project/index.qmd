@@ -1,5 +1,6 @@
 ---
-title: "Shooting and Scoring at the 2023 Women's World Cup"
+title: "Where Goals Come From"
+subtitle: "Shot location and scoring at the 2023 Women's World Cup"
 author: "Danielle Goedhart"
 ---
 
