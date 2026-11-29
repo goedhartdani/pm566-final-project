@@ -16,20 +16,20 @@ shots <- analysis_data$shots
 
 This project uses [StatsBomb Open Data](https://github.com/hudl/open-data) from the **2023 FIFA Women's World Cup**.
 
-The data were downloaded in R using the jsonlite package. First, I retrieved the tournament's match list using competition identifier 72 and season identifier 107. This returned 64 matches.
+The data were downloaded in R using the jsonlite package. First, I retrieved the tournament's game list using competition identifier 72 and season identifier 107. This returned 64 games.
 
-I then used each match identifier to download its event file, selected shot events, and combined them into one dataset. The download contained **1,678 shot events**.
+I then used each game identifier to download its event file, selected shot events, and combined them into one dataset. The download contained **1,678 shot events**.
 
-The original files use JSON format. Each match event file contains records of actions during a match, rather than one row per player or match. After selecting shots, each row in the analysis dataset represented one shot attempt.
+The original files use JSON format. Each game event file contains records of actions during a game, rather than one row per player or game. After selecting shots, each row in the analysis dataset represented one shot attempt.
 
 ## Variables selected
 
 The following fields were retained from the event files:
 
 | Variable | Description |
-|---|---|
+|------------------------------------|------------------------------------|
 | Event identifier | Unique identifier used to check for duplicate shots |
-| Match identifier | Identifier linking each shot to a match |
+| game identifier | Identifier linking each shot to a game |
 | Player and team | Player taking the shot and their team |
 | Minute and period | Timing of the shot, including regulation, extra time, or shootout |
 | x and y coordinates | Starting location of the shot |
@@ -43,17 +43,17 @@ I checked for duplicate event identifiers and missing values in the event identi
 
 The preparation steps were:
 
-1. Retain shot events from regulation time and extra time, corresponding to periods 1–4.
-2. Exclude shots classified as penalties. Together with excluding shootouts, this removed 70 events.
-3. Check shot locations against the standardized pitch boundaries.
-4. Exclude one additional shot recorded beyond the attacking goal line.
+1.  Retain shot events from regulation time and extra time, corresponding to periods 1–4.
+2.  Exclude shots classified as penalties. Together with excluding shootouts, this removed 70 events.
+3.  Check shot locations against the standardized field boundaries.
+4.  Exclude one additional shot recorded beyond the attacking goal line.
 
-The excluded location belonged to a Katie McCabe goal, recorded at x = 120.5 and y = 79.6. This exceeded the standardized pitch length of 120. The record was preserved separately. The exclusion was based on its location and does not establish that the recorded event itself was incorrect.
+The excluded location belonged to a Katie McCabe goal, recorded at x = 120.5 and y = 79.6. This exceeded the standardized field length of 120. The record was preserved separately. The exclusion was based on its location and does not establish that the recorded event itself was incorrect.
 
-| Preparation stage | Shots |
-|---|---:|
-| All downloaded shot events | 1,678 |
-| After excluding penalties and shootouts | 1,608 |
+| Preparation stage                          | Shots |
+|--------------------------------------------|------:|
+| All downloaded shot events                 | 1,678 |
+| After excluding penalties and shootouts    | 1,608 |
 | After excluding the out-of-bounds location | 1,607 |
 
 The final spatial analysis sample contained **135 goals and 1,472 shots that did not result in goals**.
@@ -71,15 +71,13 @@ This analysis counts goals recorded as shot events; it is not a count of all tou
 
 ### Shot distance
 
-StatsBomb uses a standardized pitch coordinate system running from 0 to 120 along its length and 0 to 80 across its width. For shot events, the attacking goal is at x = 120.
+StatsBomb uses a standardized field coordinate system running from 0 to 120 along its length and 0 to 80 across its width. For shot events, the attacking goal is at x = 120.
 
 Distance to the goal center was calculated as:
 
-$$
-\text{Distance} = \sqrt{(120-x)^2 + (40-y)^2}
-$$
+$$\text{Distance} = \sqrt{(120-x)^2 + (40-y)^2}$$
 
-Distances are reported in StatsBomb coordinate units. They describe locations on a standardized pitch rather than directly measured distances on each stadium's field.
+Distances are reported in StatsBomb coordinate units. They describe locations on a standardized field rather than directly measured distances on each stadium's field.
 
 For descriptive comparisons, distances were grouped into:
 
@@ -176,7 +174,7 @@ Data acquisition, cleaning, and analysis were performed in R. Packages used incl
 - **plotly:** creating the interactive shot map.
 - **knitr:** formatting report tables.
 
-Quarto was used to build the website. Preparation code was kept in `data_preparation.R`, and prepared objects were saved locally so the website could render without downloading every match again.
+Quarto was used to build the website. Preparation code was kept in `data_preparation.R`, and prepared objects were saved locally so the website could render without downloading every game again.
 
 Local data files were excluded from version control using `.gitignore`.
 
@@ -185,7 +183,3 @@ Local data files were excluded from version control using `.gitignore`.
 Data provided by [StatsBomb](https://github.com/hudl/open-data). Coordinate definitions and event descriptions are available in the repository's documentation.
 
 Exploratory tables and plots will be added after the data has been prepared.
-
-## Data credit
-
-Data provided by StatsBomb.

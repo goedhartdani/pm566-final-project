@@ -1,7 +1,7 @@
 ---
-title: "Where Goals Come From"
-subtitle: "Shot location and scoring at the 2023 Women's World Cup"
-author: "Danielle Goedhart"
+title: "Goals during 2023 FIFA Women's World Cup"
+subtitle: "Shot Statistics and Scoring at the 2023 Women's World Cup"
+author: "Daniëlle Goedhart"
 ---
 
 ```{r}
@@ -16,31 +16,25 @@ report <- readRDS("data/report_objects.rds")
 
 ## Introduction
 
-Scoring goals is central to success in soccer, but not every shot offers the same chance of scoring. A player's distance from goal and the angle available may help explain why some shots become goals while others do not.
+In order to score goals in soccer, you need to take shots. However, not all shots have the same chance of finding the back of the net. Variables like distance and angle are important to consider when evaluating scoring chances. Distance determines how far the ball must travel to reach the goal, while shooting angle describes how much of the goal is available to the shooter. Examining these two measures can help explain differences in scoring outcomes.  
 
-This project investigates the question:
+This project uses StatsBomb data from the 2023 FIFA Women's World Cup to investigate the following research question: **How are shot distance and shooting angle associated with the likelihood of scoring?**
 
-**How does shot location relate to the likelihood of scoring at the 2023 FIFA Women's World Cup?**
+The analysis focuses on non-penalty shots taken during regulation and extra time. It also compares headers with shots taken with the feet to examine whether differences in their likelihood of scoring remain after accounting for distance and angle.
 
-Using StatsBomb event data, I examined scoring patterns by shot distance and shooting angle. I also compared headers with shots taken with the feet to explore how their locations and scoring outcomes differed.
 
 ## Methods
 
-Data were acquired from the [StatsBomb Open Data repository](https://github.com/hudl/open-data). Shot events were collected from all 64 tournament matches.
+The data came from the [StatsBomb Open Data repository](https://github.com/hudl/open-data) and included 1,678 shots across all 64 tournament games. After removing 70 penalties and penalty shootout attempts, along with one shot recorded outside the field boundaries, **1,607 shots remained, including 135 goals**. The overall scoring percentage was **8.4%**.
 
-The initial dataset contained 1,678 shots. I excluded 70 penalties and penalty shootout attempts, followed by one shot with a recorded location outside the standardized pitch boundaries. The final sample contained **1,607 shots, including 135 goals**, for an overall scoring percentage of **8.4%**.
+For each shot, distance was calculated from the shooter's location to the center of the goal. Shooting angle was calculated as the angle between the two goalposts from that location. A larger angle means the shooter has more of the goal available. Distances were measured using StatsBomb's standardized 120 × 80 field coordinates rather than exact measurements from each stadium.
 
-Distance was calculated from the shot location to the center of the goal using StatsBomb's standardized 120 × 80 coordinate system. These distances describe positions on the standardized pitch rather than measured distances on each stadium's field.
+Scoring percentages were compared across distance and angle groups. Logistic regression was then used to examine how distance, angle, and body part were associated with scoring when considered together. The model compared headers with shots taken with the feet, leaving out the 12 shots recorded as other body parts.
 
-Shooting angle was calculated as the angle between the two goalposts from the shooter's location. A larger angle represents a wider view of the goal.
-
-I summarized scoring percentages across distance and angle groups. An exploratory logistic regression examined distance, angle, and body part together. This model included foot shots and headers, excluding the 12 shots classified as other body parts.
-
-Analysis and visualization were conducted in R using jsonlite, ggplot2, and plotly. Additional preparation details and exploratory analysis are provided on the [About the Data](about.qmd) page.
+The analysis was completed in R using jsonlite to import the data, ggplot2 to create figures, and plotly to build interactive maps. Further details about data cleaning and exploration are available on the [About the Data](about.qmd) page.
 
 ## Results
-
-### Explore the shot locations
+### Shot Locations
 
 Each point represents a shot. Hover over a point to see the player, team, outcome, distance, and shooting angle. Click a legend category to hide or show it, or double-click to isolate it.
 
@@ -51,24 +45,24 @@ Each point represents a shot. Hover over a point to see the player, team, outcom
 report$shot_map
 ```
 
-### Closer shots scored more often
+### Shot Distance and Scoring
 
-Scoring percentage decreased across the distance groups, from **41.18% within 6 StatsBomb units** to **2.81% beyond 24 units**. The closest group contained 68 shots, compared with between 332 and 413 shots in each of the remaining groups.
+As shown in the figure below, scoring percentage decreased as distance from goal increased, from **41.18% within 6 StatsBomb units** to **2.81% beyond 24 units**. The closest distance group had the highest scoring percentage but also the fewest attempts, with only 68 shots.
 
 ```{r}
 #| label: fig-distance
 #| fig-width: 9
 #| fig-height: 6
-#| fig-cap: "Observed scoring percentages by distance to the goal center. Labels show scoring percentage and number of attempts."
+#| fig-cap: "Percentage of shots scored within each distance group. Labels show the scoring percentage and total shots."
 
 report$distance_plot
 ```
 
-### Wider shooting angles had higher scoring percentages
+### Shooting Angle and Scoring
 
-Scoring percentage increased from **3.52% for angles up to 15°** to **20.70% for angles greater than 45°**.
+As shown in the figure below, shots taken with a wider view of the goal scored more often. Scoring percentage increased from **3.52% for angles up to 15°** to **20.70% for angles greater than 45°**.
 
-Distance and angle are related, so these grouped comparisons do not establish their independent associations with scoring.
+Distance and angle are related, so this comparison alone cannot show how each is associated with scoring when the other is held constant.
 
 ```{r}
 #| label: fig-angle
@@ -79,11 +73,11 @@ Distance and angle are related, so these grouped comparisons do not establish th
 report$angle_plot
 ```
 
-### Headers and foot shots came from different locations
+### Headers vs Foot Shot
 
-Headers had a higher overall scoring percentage than foot shots: **9.79% versus 7.71%**.
+As shown in the table below, headers had a higher scoring percentage than shots taken with the feet (**9.79% versus 7.71%**).
 
-However, headers were typically taken closer to goal. Their median distance was **9.48 StatsBomb units**, compared with **19.69** for foot shots. Headers also had a wider median shooting angle: **41.37° versus 18.94°**.
+Headers were also typically taken closer to goal, with a median distance of **9.48 StatsBomb units**, compared with **19.69** for foot shots. The median shooting angle was wider for headers as well (**41.37° versus 18.94°**). These differences in location may help explain the higher scoring percentage for headers.
 
 ```{r}
 #| label: tbl-body
@@ -105,13 +99,13 @@ knitr::kable(
 )
 ```
 
-The other-body-part category contained only 12 shots. Its high scoring percentage should be interpreted cautiously because it is based on very few attempts.
+Only 12 shots were classified as other body parts, so the scoring percentage for this group should be interpreted cautiously.
 
-### Explore goals by body part
+### Goal Locations by Body Part
 
-This map shows goal locations colored by body part. Hover over a goal for details, or click the legend to show or hide a category.
+The map below shows where goals were scored with the feet, head, or other body parts. Hover over a point for details, or click a category in the legend to hide or show it.
 
-Because this map includes only goals, it shows where goals were scored rather than the likelihood of scoring from each location.
+Only goals are included, so the map cannot tell us how often shots from each location were successful.
 
 ```{r}
 #| label: fig-goals-body-part
@@ -228,11 +222,15 @@ if (is.null(goal_map)) {
 goal_map
 ```
 
-### Accounting for distance, angle, and body part together
+### Adjusted Analysis
 
-The logistic regression included **1,595 shots and 130 goals**.
+Logistic regression was used to examine distance, shooting angle, and body part in a sample of **1,595 shots, including 130 goals**. Table 2 presents the adjusted odds ratios and approximate 95% confidence intervals. Each estimate accounts for the other variables in the model.
 
-Odds ratios below 1 indicate lower estimated odds of scoring; values above 1 indicate higher estimated odds. Each estimate accounts for the other variables included in the model.
+Greater distance was associated with lower odds of scoring. For each additional StatsBomb unit, the odds decreased by **6.3%** (OR = 0.937, 95% CI: 0.895–0.981). A wider shooting angle was associated with higher odds of scoring, with a **3.0% increase per degree** (OR = 1.030, 95% CI: 1.014–1.046).
+
+After adjusting for distance and angle, headers had **60.6% lower odds of scoring** than shots taken with the feet (OR = 0.394, 95% CI: 0.243–0.639). Although headers had a higher scoring percentage overall, the adjusted comparison showed the opposite association. Headers were generally taken from closer distances and wider angles, which may explain this difference.
+
+These estimates describe changes in the odds of scoring, not percentage-point changes in scoring probability.
 
 ```{r}
 #| label: tbl-model
@@ -260,33 +258,24 @@ knitr::kable(
 )
 ```
 
-Holding the other included variables constant:
 
-- Each additional distance unit was associated with **6.3% lower odds** of scoring.
-- Each additional degree of shooting angle was associated with **3.0% higher odds** of scoring.
-- Headers had **60.6% lower odds** of scoring than foot shots at the same modeled distance and angle.
-
-These are changes in odds, rather than percentage-point changes in scoring probability.
-
-The unadjusted comparison favored headers, while the adjusted model estimated lower odds for headers. This illustrates why overall scoring percentages should be interpreted alongside differences in shot location.
-
-### Sensitivity to the excluded location
+### Sensitivity Analysis
 
 Including the out-of-bounds shot using its recorded coordinates changed the distance odds ratio from **0.937 to 0.945**, the angle odds ratio from **1.030 to 1.031**, and the header odds ratio from **0.394 to 0.401**.
 
-The associations retained the same direction and similar magnitudes.
+Including this shot made little difference to the model estimates.
 
 ## Conclusion
 
-In this tournament, shots taken closer to goal and with a wider view of the goal had higher observed scoring percentages. Both location measures remained associated with scoring when included together in an exploratory logistic regression.
+At the 2023 FIFA Women's World Cup, shots taken closer to goal and from wider shooting angles had higher scoring percentages. Both distance and angle remained associated with scoring after accounting for body part in the logistic regression.
 
-Headers scored more frequently overall than foot shots, but they were typically attempted from closer distances and wider angles. After accounting for these location measures, headers had lower estimated odds of scoring than foot shots.
+Headers had a higher overall scoring percentage than shots taken with the feet. However, headers were generally taken closer to goal and from wider angles. After accounting for these differences, headers had lower estimated odds of scoring than foot shots. This shows why shot location is important to consider when comparing scoring percentages.
 
-These findings describe associations, not causal effects. The model assumes linear relationships between the location measures and the log-odds of scoring. It also treats shots as independent, despite repeated attempts by the same players and teams, so its confidence intervals should be interpreted cautiously.
+There are several limitations to this analysis. The results show associations and cannot establish that distance, angle, or body part caused differences in scoring. The model assumes that distance and shooting angle each have a linear relationship with the log-odds of scoring. Shots were also treated as independent, even though players and teams contributed multiple attempts, so the confidence intervals should be interpreted cautiously.
 
-Defensive pressure, goalkeeper positioning, and other contextual factors were not included. Results from one tournament may not generalize to other competitions.
+Other variables, such as defensive pressure and goalkeeper positioning, were not included and could help explain scoring outcomes. The analysis also focused on one tournament, so the findings may differ in other competitions.
 
-Overall, the findings highlight the importance of considering where shots are taken when comparing scoring outcomes.
+Shot distance and shooting angle help explain differences in scoring outcomes, but they should be considered alongside the other conditions in which a shot is taken.
 
 ## Data credit
 

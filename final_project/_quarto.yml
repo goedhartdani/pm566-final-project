@@ -3,7 +3,7 @@ project:
   output-dir: docs
 
 website:
-  title: "Shooting and Scoring"
+  title: "2023 FIFA Women's World Cup Shot Data"
   navbar:
     left:
       - href: index.qmd
