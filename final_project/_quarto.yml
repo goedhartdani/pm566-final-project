@@ -1,0 +1,28 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "Shooting and Scoring"
+  navbar:
+    left:
+      - href: index.qmd
+        text: "Report"
+      - href: about.qmd
+        text: "About the Data"
+
+format:
+  html:
+    theme:
+      - cosmo
+      - brand
+    css: styles.css
+    toc: true
+
+execute:
+  echo: false
+  warning: false
+  message: false
+
+editor: visual
+

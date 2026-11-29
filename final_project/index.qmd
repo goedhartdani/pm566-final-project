@@ -1,0 +1,292 @@
+---
+title: "Shooting and Scoring at the 2023 Women's World Cup"
+author: "Danielle Goedhart"
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+library(ggplot2)
+library(plotly)
+
+report <- readRDS("data/report_objects.rds")
+```
+
+## Introduction
+
+Scoring goals is central to success in soccer, but not every shot offers the same chance of scoring. A player's distance from goal and the angle available may help explain why some shots become goals while others do not.
+
+This project investigates the question:
+
+**How does shot location relate to the likelihood of scoring at the 2023 FIFA Women's World Cup?**
+
+Using StatsBomb event data, I examined scoring patterns by shot distance and shooting angle. I also compared headers with shots taken with the feet to explore how their locations and scoring outcomes differed.
+
+## Methods
+
+Data were acquired from the [StatsBomb Open Data repository](https://github.com/hudl/open-data). Shot events were collected from all 64 tournament matches.
+
+The initial dataset contained 1,678 shots. I excluded 70 penalties and penalty shootout attempts, followed by one shot with a recorded location outside the standardized pitch boundaries. The final sample contained **1,607 shots, including 135 goals**, for an overall scoring percentage of **8.4%**.
+
+Distance was calculated from the shot location to the center of the goal using StatsBomb's standardized 120 × 80 coordinate system. These distances describe positions on the standardized pitch rather than measured distances on each stadium's field.
+
+Shooting angle was calculated as the angle between the two goalposts from the shooter's location. A larger angle represents a wider view of the goal.
+
+I summarized scoring percentages across distance and angle groups. An exploratory logistic regression examined distance, angle, and body part together. This model included foot shots and headers, excluding the 12 shots classified as other body parts.
+
+Analysis and visualization were conducted in R using jsonlite, ggplot2, and plotly. Additional preparation details and exploratory analysis are provided on the [About the Data](about.qmd) page.
+
+## Results
+
+### Explore the shot locations
+
+Each point represents a shot. Hover over a point to see the player, team, outcome, distance, and shooting angle. Click a legend category to hide or show it, or double-click to isolate it.
+
+```{r}
+#| label: fig-shot-map
+#| fig-cap: "Interactive shot locations. Teams attack toward the goal on the right."
+
+report$shot_map
+```
+
+### Closer shots scored more often
+
+Scoring percentage decreased across the distance groups, from **41.18% within 6 StatsBomb units** to **2.81% beyond 24 units**. The closest group contained 68 shots, compared with between 332 and 413 shots in each of the remaining groups.
+
+```{r}
+#| label: fig-distance
+#| fig-width: 9
+#| fig-height: 6
+#| fig-cap: "Observed scoring percentages by distance to the goal center. Labels show scoring percentage and number of attempts."
+
+report$distance_plot
+```
+
+### Wider shooting angles had higher scoring percentages
+
+Scoring percentage increased from **3.52% for angles up to 15°** to **20.70% for angles greater than 45°**.
+
+Distance and angle are related, so these grouped comparisons do not establish their independent associations with scoring.
+
+```{r}
+#| label: fig-angle
+#| fig-width: 9
+#| fig-height: 6
+#| fig-cap: "Observed scoring percentages by the angle between the goalposts as seen by the shooter."
+
+report$angle_plot
+```
+
+### Headers and foot shots came from different locations
+
+Headers had a higher overall scoring percentage than foot shots: **9.79% versus 7.71%**.
+
+However, headers were typically taken closer to goal. Their median distance was **9.48 StatsBomb units**, compared with **19.69** for foot shots. Headers also had a wider median shooting angle: **41.37° versus 18.94°**.
+
+```{r}
+#| label: tbl-body
+#| tbl-cap: "Shots and scoring percentages by body part."
+
+body_table <- report$body_summary
+
+names(body_table) <- c(
+  "Body part",
+  "Shots",
+  "Goals",
+  "Scoring percentage (%)"
+)
+
+knitr::kable(
+  body_table,
+  digits = 2,
+  row.names = FALSE
+)
+```
+
+The other-body-part category contained only 12 shots. Its high scoring percentage should be interpreted cautiously because it is based on very few attempts.
+
+### Explore goals by body part
+
+This map shows goal locations colored by body part. Hover over a goal for details, or click the legend to show or hide a category.
+
+Because this map includes only goals, it shows where goals were scored rather than the likelihood of scoring from each location.
+
+```{r}
+#| label: fig-goals-body-part
+#| fig-cap: "Goal locations by body part. Penalties, shootouts, and one out-of-bounds goal are excluded."
+
+# Use the saved map if available; otherwise rebuild it
+# from the prepared shot data.
+goal_map <- report$goal_map
+
+if (is.null(goal_map)) {
+
+  analysis_data <- readRDS("data/soccer_analysis.rds")
+
+  goals <- analysis_data$shots[
+    analysis_data$shots$goal == 1,
+  ]
+
+  goals$body_group <- factor(
+    goals$body_group,
+    levels = c("Foot", "Header", "Other")
+  )
+
+  goals$hover_text <- with(
+    goals,
+    paste0(
+      "Player: ", player,
+      "<br>Team: ", team,
+      "<br>Minute: ", minute,
+      "<br>Body part: ", body_part,
+      "<br>Distance: ", round(distance, 1),
+      " StatsBomb units",
+      "<br>Shooting angle: ",
+      round(angle_deg, 1), "°"
+    )
+  )
+
+  goal_pitch <- ggplot() +
+    annotate(
+      "rect",
+      xmin = 60, xmax = 120,
+      ymin = 0, ymax = 80,
+      fill = "#F0F7F2",
+      colour = "#64748B"
+    ) +
+    annotate(
+      "rect",
+      xmin = 102, xmax = 120,
+      ymin = 18, ymax = 62,
+      fill = NA,
+      colour = "#64748B"
+    ) +
+    annotate(
+      "rect",
+      xmin = 114, xmax = 120,
+      ymin = 30, ymax = 50,
+      fill = NA,
+      colour = "#64748B"
+    ) +
+    annotate(
+      "segment",
+      x = 120, xend = 120,
+      y = 36, yend = 44,
+      colour = "#111827",
+      linewidth = 2
+    ) +
+    geom_point(
+      data = goals,
+      aes(
+        x = x,
+        y = y,
+        colour = body_group,
+        shape = body_group,
+        text = hover_text
+      ),
+      size = 3,
+      alpha = 0.85
+    ) +
+    scale_colour_manual(
+      values = c(
+        "Foot" = "#0072B2",
+        "Header" = "#D55E00",
+        "Other" = "#8B5CF6"
+      )
+    ) +
+    scale_shape_manual(
+      values = c(
+        "Foot" = 16,
+        "Header" = 17,
+        "Other" = 15
+      )
+    ) +
+    scale_y_reverse() +
+    coord_fixed(
+      xlim = c(60, 122),
+      ylim = c(80, 0),
+      expand = FALSE
+    ) +
+    labs(
+      title = "Where were goals scored by body part?",
+      colour = "Body part",
+      shape = "Body part",
+      x = NULL,
+      y = NULL
+    ) +
+    theme_void(base_size = 12) +
+    theme(legend.position = "bottom")
+
+  goal_map <- ggplotly(
+    goal_pitch,
+    tooltip = "text"
+  )
+}
+
+goal_map
+```
+
+### Accounting for distance, angle, and body part together
+
+The logistic regression included **1,595 shots and 130 goals**.
+
+Odds ratios below 1 indicate lower estimated odds of scoring; values above 1 indicate higher estimated odds. Each estimate accounts for the other variables included in the model.
+
+```{r}
+#| label: tbl-model
+#| tbl-cap: "Adjusted odds ratios with approximate 95% confidence intervals."
+
+model_table <- report$model_results
+
+model_table$Term <- c(
+  "Distance: per additional StatsBomb unit",
+  "Shooting angle: per additional degree",
+  "Header compared with foot shot"
+)
+
+names(model_table) <- c(
+  "Variable",
+  "Odds ratio",
+  "95% CI: lower",
+  "95% CI: upper"
+)
+
+knitr::kable(
+  model_table,
+  digits = 3,
+  row.names = FALSE
+)
+```
+
+Holding the other included variables constant:
+
+- Each additional distance unit was associated with **6.3% lower odds** of scoring.
+- Each additional degree of shooting angle was associated with **3.0% higher odds** of scoring.
+- Headers had **60.6% lower odds** of scoring than foot shots at the same modeled distance and angle.
+
+These are changes in odds, rather than percentage-point changes in scoring probability.
+
+The unadjusted comparison favored headers, while the adjusted model estimated lower odds for headers. This illustrates why overall scoring percentages should be interpreted alongside differences in shot location.
+
+### Sensitivity to the excluded location
+
+Including the out-of-bounds shot using its recorded coordinates changed the distance odds ratio from **0.937 to 0.945**, the angle odds ratio from **1.030 to 1.031**, and the header odds ratio from **0.394 to 0.401**.
+
+The associations retained the same direction and similar magnitudes.
+
+## Conclusion
+
+In this tournament, shots taken closer to goal and with a wider view of the goal had higher observed scoring percentages. Both location measures remained associated with scoring when included together in an exploratory logistic regression.
+
+Headers scored more frequently overall than foot shots, but they were typically attempted from closer distances and wider angles. After accounting for these location measures, headers had lower estimated odds of scoring than foot shots.
+
+These findings describe associations, not causal effects. The model assumes linear relationships between the location measures and the log-odds of scoring. It also treats shots as independent, despite repeated attempts by the same players and teams, so its confidence intervals should be interpreted cautiously.
+
+Defensive pressure, goalkeeper positioning, and other contextual factors were not included. Results from one tournament may not generalize to other competitions.
+
+Overall, the findings highlight the importance of considering where shots are taken when comparing scoring outcomes.
+
+## Data credit
+
+Data provided by [StatsBomb](https://github.com/hudl/open-data).
