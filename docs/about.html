@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>About the Data – Shooting and Scoring</title>
+<title>About the Data – 2023 FIFA Women’s World Cup Shot Data</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -112,7 +112,7 @@ window.Quarto = {
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="./index.html">
-    <span class="navbar-title">Shooting and Scoring</span>
+    <span class="navbar-title">2023 FIFA Women’s World Cup Shot Data</span>
     </a>
   </div>
             <div id="quarto-search" class="" title="Search"></div>
@@ -160,7 +160,6 @@ window.Quarto = {
   <li><a href="#sensitivity-analysis" id="toc-sensitivity-analysis" class="nav-link" data-scroll-target="#sensitivity-analysis">Sensitivity analysis</a></li>
   <li><a href="#tools-and-reproducibility" id="toc-tools-and-reproducibility" class="nav-link" data-scroll-target="#tools-and-reproducibility">Tools and reproducibility</a></li>
   <li><a href="#data-credit" id="toc-data-credit" class="nav-link" data-scroll-target="#data-credit">Data credit</a></li>
-  <li><a href="#data-credit-1" id="toc-data-credit-1" class="nav-link" data-scroll-target="#data-credit-1">Data credit</a></li>
   </ul>
 </nav>
     </div>
@@ -189,9 +188,9 @@ window.Quarto = {
 <section id="data-source-and-acquisition" class="level2">
 <h2 class="anchored" data-anchor-id="data-source-and-acquisition">Data source and acquisition</h2>
 <p>This project uses <a href="https://github.com/hudl/open-data">StatsBomb Open Data</a> from the <strong>2023 FIFA Women’s World Cup</strong>.</p>
-<p>The data were downloaded in R using the jsonlite package. First, I retrieved the tournament’s match list using competition identifier 72 and season identifier 107. This returned 64 matches.</p>
-<p>I then used each match identifier to download its event file, selected shot events, and combined them into one dataset. The download contained <strong>1,678 shot events</strong>.</p>
-<p>The original files use JSON format. Each match event file contains records of actions during a match, rather than one row per player or match. After selecting shots, each row in the analysis dataset represented one shot attempt.</p>
+<p>The data were downloaded in R using the jsonlite package. First, I retrieved the tournament’s game list using competition identifier 72 and season identifier 107. This returned 64 games.</p>
+<p>I then used each game identifier to download its event file, selected shot events, and combined them into one dataset. The download contained <strong>1,678 shot events</strong>.</p>
+<p>The original files use JSON format. Each game event file contains records of actions during a game, rather than one row per player or game. After selecting shots, each row in the analysis dataset represented one shot attempt.</p>
 </section>
 <section id="variables-selected" class="level2">
 <h2 class="anchored" data-anchor-id="variables-selected">Variables selected</h2>
@@ -213,8 +212,8 @@ window.Quarto = {
 <td>Unique identifier used to check for duplicate shots</td>
 </tr>
 <tr class="even">
-<td>Match identifier</td>
-<td>Identifier linking each shot to a match</td>
+<td>game identifier</td>
+<td>Identifier linking each shot to a game</td>
 </tr>
 <tr class="odd">
 <td>Player and team</td>
@@ -250,10 +249,10 @@ window.Quarto = {
 <ol type="1">
 <li>Retain shot events from regulation time and extra time, corresponding to periods 1–4.</li>
 <li>Exclude shots classified as penalties. Together with excluding shootouts, this removed 70 events.</li>
-<li>Check shot locations against the standardized pitch boundaries.</li>
+<li>Check shot locations against the standardized field boundaries.</li>
 <li>Exclude one additional shot recorded beyond the attacking goal line.</li>
 </ol>
-<p>The excluded location belonged to a Katie McCabe goal, recorded at x = 120.5 and y = 79.6. This exceeded the standardized pitch length of 120. The record was preserved separately. The exclusion was based on its location and does not establish that the recorded event itself was incorrect.</p>
+<p>The excluded location belonged to a Katie McCabe goal, recorded at x = 120.5 and y = 79.6. This exceeded the standardized field length of 120. The record was preserved separately. The exclusion was based on its location and does not establish that the recorded event itself was incorrect.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -291,12 +290,10 @@ window.Quarto = {
 </section>
 <section id="shot-distance" class="level3">
 <h3 class="anchored" data-anchor-id="shot-distance">Shot distance</h3>
-<p>StatsBomb uses a standardized pitch coordinate system running from 0 to 120 along its length and 0 to 80 across its width. For shot events, the attacking goal is at x = 120.</p>
+<p>StatsBomb uses a standardized field coordinate system running from 0 to 120 along its length and 0 to 80 across its width. For shot events, the attacking goal is at x = 120.</p>
 <p>Distance to the goal center was calculated as:</p>
-<p><span class="math display">\[
-\text{Distance} = \sqrt{(120-x)^2 + (40-y)^2}
-\]</span></p>
-<p>Distances are reported in StatsBomb coordinate units. They describe locations on a standardized pitch rather than directly measured distances on each stadium’s field.</p>
+<p><span class="math display">\[\text{Distance} = \sqrt{(120-x)^2 + (40-y)^2}\]</span></p>
+<p>Distances are reported in StatsBomb coordinate units. They describe locations on a standardized field rather than directly measured distances on each stadium’s field.</p>
 <p>For descriptive comparisons, distances were grouped into:</p>
 <ul>
 <li>0–6 units</li>
@@ -370,17 +367,13 @@ Figure&nbsp;1: Exploratory comparison of shot distances for goals and other outc
 <li><strong>plotly:</strong> creating the interactive shot map.</li>
 <li><strong>knitr:</strong> formatting report tables.</li>
 </ul>
-<p>Quarto was used to build the website. Preparation code was kept in <code>data_preparation.R</code>, and prepared objects were saved locally so the website could render without downloading every match again.</p>
+<p>Quarto was used to build the website. Preparation code was kept in <code>data_preparation.R</code>, and prepared objects were saved locally so the website could render without downloading every game again.</p>
 <p>Local data files were excluded from version control using <code>.gitignore</code>.</p>
 </section>
 <section id="data-credit" class="level2">
 <h2 class="anchored" data-anchor-id="data-credit">Data credit</h2>
 <p>Data provided by <a href="https://github.com/hudl/open-data">StatsBomb</a>. Coordinate definitions and event descriptions are available in the repository’s documentation.</p>
 <p>Exploratory tables and plots will be added after the data has been prepared.</p>
-</section>
-<section id="data-credit-1" class="level2">
-<h2 class="anchored" data-anchor-id="data-credit-1">Data credit</h2>
-<p>Data provided by StatsBomb.</p>
 
 
 </section>
